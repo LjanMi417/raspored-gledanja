@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raspored gledanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101119;--panel:#1A1C27;--panel-2:#212433;--line:#2E3243;--line-soft:#232634;
+  --paper:#E9E7E0;--muted:#868CA3;--muted-2:#5D6379;
+  --amber:#E8A33D;--teal:#57BFA2;--rose:#D96A8A;
+  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:15px;
+  line-height:1.45;padding-bottom:40px;overscroll-behavior-y:none}
+.wrap{max-width:760px;margin:0 auto}
+header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#171925,#14161F);
+  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.hrow{display:flex;align-items:baseline;gap:10px;position:relative}
+.brand{font-weight:900;font-size:15px;letter-spacing:.16em;text-transform:uppercase;margin:0}
+.brand span{color:var(--amber)}
+.count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+.bar{position:relative;height:3px;background:var(--line-soft);border-radius:2px;margin:9px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.tabs{display:flex;gap:2px;position:relative;margin-top:9px}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--sans);
+  font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:9px 13px;
+  cursor:pointer;border-bottom:2px solid transparent}
+.tab[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--amber)}
+main{padding:0 14px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted-2);margin:20px 0 8px;display:flex;align-items:center;gap:9px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.card.hero{border-color:rgba(232,163,61,.4);background:var(--panel-2)}
+.card.done{opacity:.45}
+.chead{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;background:transparent;
+  border:0;cursor:pointer;text-align:left;color:inherit;font-family:inherit}
+.gno{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.1em;flex-shrink:0}
+.card.hero .gno{color:var(--amber)}
+.gmeta{margin-left:auto;display:flex;align-items:center;gap:11px;flex-shrink:0}
+.frac{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.frac.full{color:var(--teal)}
+.sum{font-family:var(--mono);font-size:11px;color:var(--muted-2)}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex-shrink:0}
+.card.open .chev{transform:rotate(-135deg) translate(-2px,-2px)}
+.cbody{border-top:1px solid var(--line-soft);padding:3px 0 7px}
+.t{display:flex;align-items:flex-start;gap:2px;font-size:14px;line-height:1.35}
+.t:hover{background:rgba(255,255,255,.02)}
+.tick{background:transparent;border:0;padding:9px 4px 9px 13px;cursor:pointer;flex-shrink:0}
+.box{width:17px;height:17px;border:1.5px solid var(--muted-2);border-radius:4px;position:relative;
+  transition:.15s;margin-top:2px}
+.t.on .box{background:var(--teal);border-color:var(--teal)}
+.t.on .box::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:8px;
+  border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(42deg)}
+.go{flex:1;min-width:0;display:flex;align-items:flex-start;gap:9px;padding:9px 13px 9px 7px;
+  background:transparent;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;
+  text-decoration:none}
+.go:active{background:rgba(255,255,255,.05)}
+.tname{flex:1;min-width:0}
+.t.on .tname{color:var(--muted-2);text-decoration:line-through;text-decoration-thickness:1px}
+.link .tname{border-bottom:1px solid var(--line);display:inline}
+.arw{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-left:5px}
+.ready .arw{color:var(--amber)}
+.ep{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-left:7px;white-space:nowrap}
+.score{font-family:var(--mono);font-size:12px;color:var(--muted);flex-shrink:0;margin-top:1px}
+.flag{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--rose);border:1px solid rgba(217,106,138,.45);
+  border-radius:3px;padding:1px 5px;margin-left:7px;vertical-align:1px}
+.t.unk .box{border-style:dashed}
+.t.unk .tname{font-style:italic;color:var(--muted)}
+.act{display:block;margin:5px 13px 3px;padding:9px;width:calc(100% - 26px);background:transparent;
+  border:1px dashed var(--line);border-radius:7px;color:var(--muted);font-family:var(--mono);
+  font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.act:active{background:rgba(255,255,255,.04);color:var(--paper)}
+.act[disabled]{opacity:.5}
+.toolbar{display:flex;gap:7px;margin:14px 0 2px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;color:var(--muted);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:7px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.chip.go-link{border-color:rgba(232,163,61,.5);color:var(--amber)}
+.chip:disabled{opacity:.5;cursor:default}
+.sync{font-family:var(--mono);font-size:10.5px;color:var(--muted-2);letter-spacing:.06em}
+.trow{border-bottom:1px solid var(--line-soft)}
+.tprog{display:flex;align-items:center;gap:8px;margin-top:5px}
+.mini{flex:1;height:2px;background:var(--line-soft);border-radius:2px;overflow:hidden;max-width:120px}
+.mini i{display:block;height:100%;background:var(--teal)}
+.mal{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-top:4px}
+.mal b{color:var(--teal);font-weight:400}
+.eps{display:flex;flex-wrap:wrap;gap:5px;padding:2px 13px 12px 42px}
+.epc{font-family:var(--mono);font-size:11px;padding:5px 8px;border-radius:5px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);color:var(--muted)}
+.epc.on{background:rgba(87,191,162,.14);border-color:var(--teal);color:var(--teal)}
+.fix{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--muted-2);
+  padding:3px 7px;cursor:pointer;margin:0 13px 12px 42px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6;border-left:2px solid var(--line);
+  padding-left:11px;margin:20px 0 22px}
+.note b{color:var(--paper);font-weight:700}
+.note code{font-family:var(--mono);font-size:11.5px;color:var(--amber)}
+.empty{color:var(--muted-2);font-size:13px;padding:26px 2px;text-align:center}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+
+.watch{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;margin-top:2px;
+  padding:0 9px;height:28px;border-radius:7px;cursor:pointer;text-decoration:none;
+  border:1px solid rgba(217,106,138,.45);background:rgba(217,106,138,.13);color:var(--rose);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.watch:active, .watch-dl:active{background:rgba(255,255,255,.26)}\n.watch-dl{border-color:rgba(232,163,61,.5);background:rgba(232,163,61,.13);color:var(--amber)}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="hrow">
+    <h1 class="brand">Raspored<span>.</span></h1>
+    <div class="count" id="count">—</div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="grupe">Grupe</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="naslovi">Naslovi</button>
+  </div>
+</header>
+<main>
+  <div class="toolbar">
+    <button class="chip go-link" id="sync">Poveži sa MAL-om</button>
+    <button class="chip" id="gh">Sinhronizacija</button>
+    <button class="chip" id="ghimp">Uvezi progres</button>
+    <button class="chip hidden" id="ghoff">Isključi</button>
+    <button class="chip" id="exp">Izvezi</button>
+    <button class="chip" id="imp">Uvezi</button>
+    <button class="chip go-link" id="xlsx">CSV</button>
+    <button class="chip" id="batall">Svi folderi</button>
+    <button class="chip" id="fsset">DL folder</button>
+    <span class="sync" id="syncmsg"></span>
+    <span class="sync" id="ghmsg"></span>
+  </div>
+  <section id="v-grupe">
+    <div class="eyebrow">Sledeće na redu</div>
+    <div id="hero"></div>
+    <div class="eyebrow">Sve grupe</div>
+    <div class="toolbar">
+      <button class="chip" id="f-hide" aria-pressed="false">Sakrij završene</button>
+      <button class="chip" id="f-open" aria-pressed="false">Otvori sve</button>
+    </div>
+    <div id="groups"></div>
+  </section>
+  <section id="v-naslovi" class="hidden">
+    <div class="toolbar">
+      <button class="chip" id="s-score" aria-pressed="true">Po oceni</button>
+      <button class="chip" id="s-name" aria-pressed="false">Po nazivu</button>
+      <button class="chip" id="s-left" aria-pressed="false">Po preostalom</button>
+    </div>
+    <div id="titles"></div>
+  </section>
+  <div class="note hidden" id="lost"></div>
+  <div class="note" id="note"></div>
+  <button class="act" id="reset" style="margin:0 0 30px;width:100%">Poništi sav napredak</button>
+</main>
+</div>
+<script>
+const EPISODES={
+  "A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.": 24,
+  "Akuyaku Reijou Tensei Ojisan": 12,
+  "Ameku Takao no Suiri Karte": 12,
+  "Ao no Hako": 25,
+  "Arifureta Shokugyou de Sekai Saikyou Season 3": 16,
+  "Around 40 Otoko no Isekai Tsuuhan": 13,
+  "Bleach: Sennen Kessen-hen - Soukoku-tan": 14,
+  "Blue Lock vs. U-20 Japan": 14,
+  "Chi. Chikyuu no Undou ni Tsuite": 25,
+  "Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.": 12,
+  "Dandadan": 12,
+  "Dr. Stone: Science Future": 12,
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen": 15,
+  "Fire Force season 3": 12,
+  "Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta": 12,
+  "Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu": 12,
+  "Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite": 12,
+  "Hitoribocchi no Isekai Kouryaku": 12,
+  "Honey Lemon Soda": 12,
+  "Izure Saikyou no Renkinjutsushi?": 12,
+  "Jibaku Shounen Hanako-kun 2": 12,
+  "Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season": 12,
+  "Kimi wa Meido-sama.": 12,
+  "Kono Kaisha ni Suki na Hito ga Imasu": 12,
+  "Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai": 12,
+  "Kusuriya no Hitorigoto 2nd Season": 24,
+  "Maou 2099": 12,
+  "Nageki no Bourei wa Intai shitai": 13,
+  "Ore dake Level Up na Ken Season 2: Arise from the Shadow": 13,
+  "Ore wa Seikan Kokka no Akutoku Ryoushu!": 12,
+  "Raise wa Tanin ga Ii": 12,
+  "Ranma ½ (2024)": 12,
+  "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season": 16,
+  "Rekishi ni Nokoru Akujo ni Naru zo": 13,
+  "Saikyou no Shienshoku \"Wajutsushi\" de Aru Ore wa Sekai Saikyou Clan wo Shitagaeru": 12,
+  "Sakamoto Days": 11,
+  "Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi": 12,
+  "Seirei Gensouki 2": 12,
+  "Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season": 25,
+  "Uzumaki": 4,
+  "Watashi no Shiawase na Kekkon 2nd Season": 13,
+  "Wind Breaker season 2": 12,
+  "Zenshuu.": 12
+};;;;;;
+
+const G=[[1,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",1,12],[661,"Izure Saikyou no Renkinjutsushi?",2,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",2,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",1,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",13,25],[872,"Chi. Chikyuu no Undou ni Tsuite",15,25]]],[2,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",2,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",1,12],[758,"Sakamoto Days",1,11],[795,"Jibaku Shounen Hanako-kun 2",1,12],[814,"Ao no Hako",14,25],[826,"Dr. Stone: Science Future",1,12]]],[3,4432,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",1,12],[634,"Around 40 Otoko no Isekai Tsuuhan",1,13],[715,"Honey Lemon Soda",1,12],[736,"Akuyaku Reijou Tensei Ojisan",1,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",14,25],[890,"Kusuriya no Hitorigoto 2nd Season",1,24]]],[4,4433,[[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",2,12],[661,"Izure Saikyou no Renkinjutsushi?",3,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",3,12],[756,"Zenshuu.",2,12],[814,"Ao no Hako",15,25],[872,"Chi. Chikyuu no Undou ni Tsuite",16,25]]],[5,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",3,12],[714,"Ameku Takao no Suiri Karte",3,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",2,12],[758,"Sakamoto Days",2,11],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",1,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",2,13]]],[6,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",2,12],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",1,24],[661,"Izure Saikyou no Renkinjutsushi?",4,12],[814,"Ao no Hako",16,25],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",15,25],[826,"Dr. Stone: Science Future",2,12]]],[7,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",2,13],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",2,12],[715,"Honey Lemon Soda",2,12],[736,"Akuyaku Reijou Tensei Ojisan",2,12],[795,"Jibaku Shounen Hanako-kun 2",2,12],[890,"Kusuriya no Hitorigoto 2nd Season",2,24]]],[8,4432,[[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",2,24],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",3,12],[714,"Ameku Takao no Suiri Karte",4,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",3,12],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",2,12],[872,"Chi. Chikyuu no Undou ni Tsuite",17,25]]],[9,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",2,12],[702,"Arifureta Shokugyou de Sekai Saikyou Season 3",12,16],[736,"Akuyaku Reijou Tensei Ojisan",3,12],[756,"Zenshuu.",3,12],[758,"Sakamoto Days",3,11],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",3,13]]],[10,4432,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",4,12],[634,"Around 40 Otoko no Isekai Tsuuhan",3,13],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",3,12],[795,"Jibaku Shounen Hanako-kun 2",3,12],[814,"Ao no Hako",17,25],[826,"Dr. Stone: Science Future",3,12]]],[11,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",3,12],[661,"Izure Saikyou no Renkinjutsushi?",5,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",3,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",4,13],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",16,25],[890,"Kusuriya no Hitorigoto 2nd Season",3,24]]],[12,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",3,12],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",4,12],[702,"Arifureta Shokugyou de Sekai Saikyou Season 3",13,16],[756,"Zenshuu.",4,12],[814,"Ao no Hako",18,25],[872,"Chi. Chikyuu no Undou ni Tsuite",18,25]]],[13,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",4,13],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",3,24],[715,"Honey Lemon Soda",3,12],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",4,12],[795,"Jibaku Shounen Hanako-kun 2",4,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",4,13]]],[14,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",4,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",4,12],[736,"Akuyaku Reijou Tensei Ojisan",4,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",5,13],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",17,25],[826,"Dr. Stone: Science Future",4,12]]],[15,4432,[[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",5,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",4,12],[715,"Honey Lemon Soda",4,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",4,12],[758,"Sakamoto Days",4,11],[890,"Kusuriya no Hitorigoto 2nd Season",4,24]]],[16,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",4,12],[702,"Arifureta Shokugyou de Sekai Saikyou Season 3",14,16],[714,"Ameku Takao no Suiri Karte",5,12],[736,"Akuyaku Reijou Tensei Ojisan",5,12],[756,"Zenshuu.",5,12],[872,"Chi. Chikyuu no Undou ni Tsuite",19,25]]],[17,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",5,12],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",4,24],[749,"Kono Kaisha ni Suki na Hito ga Imasu",5,12],[790,"Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen",12,15],[814,"Ao no Hako",19,25],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",5,13]]],[18,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",5,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",5,12],[715,"Honey Lemon Soda",5,12],[756,"Zenshuu.",6,12],[795,"Jibaku Shounen Hanako-kun 2",5,12],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",9,16]]],[19,4432,[[634,"Around 40 Otoko no Isekai Tsuuhan",5,13],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",6,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",6,13],[749,"Kono Kaisha ni Suki na Hito ga Imasu",6,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",18,25],[826,"Dr. Stone: Science Future",5,12]]],[20,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",6,12],[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",5,12],[758,"Sakamoto Days",5,11],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",5,12],[790,"Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen",13,15],[890,"Kusuriya no Hitorigoto 2nd Season",5,24]]],[21,4432,[[634,"Around 40 Otoko no Isekai Tsuuhan",6,13],[661,"Izure Saikyou no Renkinjutsushi?",6,12],[715,"Honey Lemon Soda",6,12],[736,"Akuyaku Reijou Tensei Ojisan",6,12],[814,"Ao no Hako",20,25],[872,"Chi. Chikyuu no Undou ni Tsuite",20,25]]],[22,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",6,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",6,12],[714,"Ameku Takao no Suiri Karte",6,12],[758,"Sakamoto Days",6,11],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",6,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",6,13]]],[23,4433,[[661,"Izure Saikyou no Renkinjutsushi?",7,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",5,12],[702,"Arifureta Shokugyou de Sekai Saikyou Season 3",15,16],[741,"Watashi no Shiawase na Kekkon 2nd Season",7,13],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",19,25],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",10,16]]],[24,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",7,12],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",5,24],[749,"Kono Kaisha ni Suki na Hito ga Imasu",7,12],[756,"Zenshuu.",7,12],[795,"Jibaku Shounen Hanako-kun 2",6,12],[826,"Dr. Stone: Science Future",6,12]]],[25,4432,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",7,12],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",7,12],[736,"Akuyaku Reijou Tensei Ojisan",7,12],[758,"Sakamoto Days",7,11],[814,"Ao no Hako",21,25],[890,"Kusuriya no Hitorigoto 2nd Season",6,24]]],[26,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",6,12],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",6,24],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",6,12],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",7,12],[826,"Dr. Stone: Science Future",7,12],[872,"Chi. Chikyuu no Undou ni Tsuite",21,25]]],[27,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",7,13],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",8,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",7,12],[795,"Jibaku Shounen Hanako-kun 2",7,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",20,25],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",7,13]]],[28,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",7,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",7,12],[715,"Honey Lemon Soda",7,12],[756,"Zenshuu.",8,12],[826,"Dr. Stone: Science Future",8,12],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",11,16]]],[29,4433,[[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",7,24],[661,"Izure Saikyou no Renkinjutsushi?",8,12],[702,"Arifureta Shokugyou de Sekai Saikyou Season 3",16,16],[736,"Akuyaku Reijou Tensei Ojisan",8,12],[790,"Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen",14,15],[890,"Kusuriya no Hitorigoto 2nd Season",7,24]]],[30,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",8,12],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",9,12],[715,"Honey Lemon Soda",8,12],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",8,12],[826,"Dr. Stone: Science Future",9,12],[872,"Chi. Chikyuu no Undou ni Tsuite",22,25]]],[31,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",8,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",8,12],[714,"Ameku Takao no Suiri Karte",7,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",8,12],[795,"Jibaku Shounen Hanako-kun 2",8,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",8,13]]],[32,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",9,12],[634,"Around 40 Otoko no Isekai Tsuuhan",8,13],[741,"Watashi no Shiawase na Kekkon 2nd Season",8,13],[814,"Ao no Hako",22,25],[826,"Dr. Stone: Science Future",10,12],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",12,16]]],[33,4433,[[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",8,24],[661,"Izure Saikyou no Renkinjutsushi?",9,12],[714,"Ameku Takao no Suiri Karte",8,12],[756,"Zenshuu.",9,12],[758,"Sakamoto Days",8,11],[890,"Kusuriya no Hitorigoto 2nd Season",8,24]]],[34,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",8,12],[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",9,12],[715,"Honey Lemon Soda",9,12],[736,"Akuyaku Reijou Tensei Ojisan",9,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",21,25],[872,"Chi. Chikyuu no Undou ni Tsuite",23,25]]],[35,4433,[[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",8,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",9,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",9,13],[749,"Kono Kaisha ni Suki na Hito ga Imasu",9,12],[758,"Sakamoto Days",9,11],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",9,13]]],[36,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",10,12],[661,"Izure Saikyou no Renkinjutsushi?",10,12],[714,"Ameku Takao no Suiri Karte",9,12],[814,"Ao no Hako",23,25],[826,"Dr. Stone: Science Future",11,12],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",13,16]]],[37,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",9,12],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",10,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",10,12],[756,"Zenshuu.",10,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",22,25],[890,"Kusuriya no Hitorigoto 2nd Season",9,24]]],[38,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",11,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",9,12],[736,"Akuyaku Reijou Tensei Ojisan",10,12],[790,"Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen",15,15],[795,"Jibaku Shounen Hanako-kun 2",9,12],[872,"Chi. Chikyuu no Undou ni Tsuite",24,25]]],[39,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",9,13],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",11,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",10,12],[758,"Sakamoto Days",10,11],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",9,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",10,13]]],[40,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",10,12],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",9,24],[715,"Honey Lemon Soda",10,12],[756,"Zenshuu.",11,12],[814,"Ao no Hako",24,25],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",14,16]]],[41,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",10,13],[661,"Izure Saikyou no Renkinjutsushi?",11,12],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",11,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",11,12],[826,"Dr. Stone: Science Future",12,12],[890,"Kusuriya no Hitorigoto 2nd Season",10,24]]],[42,4433,[[577,"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite",12,12],[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",10,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",10,13],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",10,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",23,25],[872,"Chi. Chikyuu no Undou ni Tsuite",25,25]]],[43,4433,[[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",10,24],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",10,12],[714,"Ameku Takao no Suiri Karte",10,12],[758,"Sakamoto Days",11,11],[795,"Jibaku Shounen Hanako-kun 2",10,12],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",11,13]]],[44,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",11,12],[661,"Izure Saikyou no Renkinjutsushi?",12,12],[736,"Akuyaku Reijou Tensei Ojisan",11,12],[749,"Kono Kaisha ni Suki na Hito ga Imasu",12,12],[814,"Ao no Hako",25,25],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",15,16]]],[45,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",11,13],[673,"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",12,12],[700,"Ore wa Seikan Kokka no Akutoku Ryoushu!",1,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",11,13],[795,"Jibaku Shounen Hanako-kun 2",11,12],[890,"Kusuriya no Hitorigoto 2nd Season",11,24]]],[46,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",11,12],[657,"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi",12,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",11,12],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",11,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",24,25],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",12,13]]],[47,4433,[[632,"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",12,12],[714,"Ameku Takao no Suiri Karte",11,12],[715,"Honey Lemon Soda",11,12],[736,"Akuyaku Reijou Tensei Ojisan",12,12],[795,"Jibaku Shounen Hanako-kun 2",12,12],[841,"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",16,16]]],[48,4433,[[653,"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai",12,12],[663,"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu",12,12],[700,"Ore wa Seikan Kokka no Akutoku Ryoushu!",2,12],[741,"Watashi no Shiawase na Kekkon 2nd Season",12,13],[786,"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season",12,12],[890,"Kusuriya no Hitorigoto 2nd Season",12,24]]],[49,4433,[[634,"Around 40 Otoko no Isekai Tsuuhan",12,13],[654,"A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.",11,24],[715,"Honey Lemon Soda",12,12],[756,"Zenshuu.",12,12],[825,"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season",25,25],[849,"Ore dake Level Up na Ken Season 2: Arise from the Shadow",13,13]]]];
+
+/* ---- prenos napretka sa stare raspodele: stari kljuc "grupa.indeks" -> novi "naslov#ep" ---- */
+const LEGS=[[688,705,707,787,815,872],[566,740,789,797,840,842],[655,714,750,757,826,872],[654,705,718,815,840,842],[662,707,719,789,826,872],[655,705,734,797,815,868],[566,750,757,789,840,872],[655,688,740,797,826,868],[702,718,736,757,789,872],[655,705,750,797,826,842],[688,702,740,757,815,872],[633,658,750,826,840,868],[655,702,734,797,815,872],[705,707,718,750,826,868],[577,702,789,815,840,852],[707,718,734,750,797,868],[655,705,740,763,840,872],[688,707,734,789,815,842],[655,718,740,750,840,872],[577,734,757,789,826,891],[655,705,718,815,840,842],[662,734,750,772,789,868],[658,688,749,797,840,842],[634,740,750,757,826,868],[674,707,718,789,815,872],[688,734,740,750,795,868],[655,707,718,797,826,872],[702,734,750,757,789,842],[705,707,740,757,797,868],[655,688,718,815,826,872],[702,707,740,757,826,842],[566,688,797,815,840,868],[702,707,718,750,826,872],[688,705,716,757,840,868],[664,740,742,789,797,842],[688,707,734,759,815,872],[702,718,740,750,797,868],[655,707,757,789,826,840]];
+const LEGSKIP={"29.3":"Zenshuu.","31.4":"Dr. Stone: Science Future"};
+const LEGDROP={"633":"Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta","634":"Around 40 Otoko no Isekai Tsuuhan","654":"Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai","664":"Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu","674":"Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.","714":"Ameku Takao no Suiri Karte","716":"Honey Lemon Soda","719":"Naslov nije u spisku (7.19)","736":"Akuyaku Reijou Tensei Ojisan","742":"Watashi no Shiawase na Kekkon 2nd Season","749":"Kono Kaisha ni Suki na Hito ga Imasu","759":"Sakamoto Days","763":"Wind Breaker season 2","772":"Fire Force season 3","787":"Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season","795":"Jibaku Shounen Hanako-kun 2","852":"Ore dake Level Up na Ken Season 2: Arise from the Shadow","891":"Kusuriya no Hitorigoto 2nd Season"};
+const SCNAME={"566":"Uzumaki","577":"Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite","655":"Hitoribocchi no Isekai Kouryaku","658":"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi","662":"Izure Saikyou no Renkinjutsushi?","688":"Seirei Gensouki 2","702":"Arifureta Shokugyou de Sekai Saikyou Season 3","705":"Kimi wa Meido-sama.","707":"Nageki no Bourei wa Intai shitai","718":"Raise wa Tanin ga Ii","734":"Rekishi ni Nokoru Akujo ni Naru zo","740":"Maou 2099","750":"Blue Lock vs. U-20 Japan","757":"Saikyou no Shienshoku \"Wajutsushi\" de Aru Ore wa Sekai Saikyou Clan wo Shitagaeru","789":"Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen","797":"Ranma ½ (2024)","815":"Ao no Hako","826":"Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season","840":"Dandadan","842":"Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season","868":"Bleach: Sennen Kessen-hen - Soukoku-tan","872":"Chi. Chikyuu no Undou ni Tsuite"};
+const NEWCNT={"566":4,"577":1,"655":12,"658":1,"662":1,"688":12,"702":11,"705":12,"707":13,"718":12,"734":13,"740":12,"750":14,"757":12,"789":12,"797":12,"815":13,"826":12,"840":12,"842":9,"868":14,"872":14};
+const isLeg=k=>{const p=String(k).split(".");return p.length===2&&/^[0-9]+$/.test(p[0])&&/^[0-9]+$/.test(p[1])};
+const LEGMAP=(()=>{const m={},c={};
+  LEGS.forEach((row,gi)=>row.forEach((sc,i)=>{
+    const k=(gi+1)+"."+i;
+    if(LEGSKIP[k]||!SCNAME[sc])return;              // naslova nema u novoj raspodeli
+    const ep=(c[sc]=(c[sc]||0)+1);
+    if(ep<=NEWCNT[sc])m[k]=SCNAME[sc]+"#"+ep;       // stari raspored je imao vise epizoda nego novi
+  }));return m})();
+const migrate=a=>[...new Set((a||[]).map(k=>isLeg(k)?LEGMAP[k]:k).filter(Boolean))];
+const legName=k=>{
+  const p=k.split("."), sc=(LEGS[+p[0]-1]||[])[+p[1]];
+  return sc===undefined?null:(LEGSKIP[k]||LEGDROP[sc]||SCNAME[sc]||("Nepoznat "+(sc/100).toFixed(2)));
+};
+
+const dec=s=>(s/100).toFixed(2);
+const SKEY="raspored:v3", OKEY="raspored:v2", MKEY="raspored:mal", TKEY="raspored:ts", LKEY="raspored:izgubljeno";
+let done=new Set(), lost=new Set(), mem={}, openSet=new Set(), openT=new Set(), mal={};
+let hideDone=false, openAll=false, sortBy="score", syncing=false;
+
+const hasWS=typeof window.storage!=="undefined"&&window.storage&&typeof window.storage.get==="function";
+let hasLS=false;try{localStorage.setItem("__t","1");localStorage.removeItem("__t");hasLS=true}catch(e){}
+async function sGet(k,f){
+  if(hasWS){try{const r=await window.storage.get(k);if(r)return JSON.parse(r.value)}catch(e){}}
+  if(hasLS){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}}
+  return mem[k]!=null?mem[k]:f;
+}
+async function sSet(k,v){
+  mem[k]=v;
+  if(hasWS){try{await window.storage.set(k,JSON.stringify(v))}catch(e){}}
+  if(hasLS){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+}
+function stamp(){lastTs=Date.now();try{localStorage.setItem(TKEY,String(lastTs))}catch(e){}}
+const CHGKEY="raspored:chg";let chg={};          // kljuc -> {t: vreme poteza, on: stiklirano}
+function mark(k,on){if(on)done.add(k);else done.delete(k);chg[k]={t:Date.now(),on:!!on}}
+function mergeRemote(rdone,rchg){                // po epizodi pobedjuje noviji potez; stari zapisi bez vremena se dodaju
+  rchg=rchg||{};
+  new Set([...Object.keys(rchg),...Object.keys(chg)]).forEach(k=>{
+    const L=chg[k],R=rchg[k];
+    if(R&&(!L||R.t>L.t)){chg[k]=R;R.on?done.add(k):done.delete(k)}
+  });
+  (rdone||[]).forEach(k=>{if(!chg[k])done.add(k)});
+}
+const persist=()=>{stamp();sSet(SKEY,[...done]);sSet(CHGKEY,chg);schedulePush()};
+const persistMal=()=>{stamp();sSet(MKEY,mal);schedulePush()};
+const slotKey=r=>(r[1]||("??"+r[0]))+"#"+r[2];
+G.forEach(g=>g[2].forEach(r=>r[4]=slotKey(r)));
+const KEYS=new Set(); G.forEach(g=>g[2].forEach(r=>KEYS.add(r[4])));
+const nDone=()=>{let n=0;done.forEach(k=>{if(KEYS.has(k))n++});return n};
+const gDone=g=>g[2].filter(r=>done.has(r[4])).length;
+function noteLost(arr){
+  let ch=false;
+  (arr||[]).forEach(k=>{if(isLeg(k)&&!LEGMAP[k]&&legName(k)&&!lost.has(k)){lost.add(k);ch=true}});
+  if(ch)sSet(LKEY,[...lost]);
+  return ch;
+}
+
+const titleIndex=(()=>{
+  const m=new Map();
+  G.forEach(g=>g[2].forEach((r,i)=>{
+    const k=r[1]||("??"+r[0]);
+    if(!m.has(k))m.set(k,{key:k,name:r[1],score:r[0],unk:!r[1],slots:[]});
+    m.get(k).slots.push([g[0],i,r[2],r[4]]);
+  }));
+  return [...m.values()];
+})();
+const resolvable=titleIndex.filter(t=>!t.unk);
+const NYAQ={
+  "Dandadan": "Dan Da Dan",
+  "Ao no Hako": "Ao no Hako",
+  "Uzumaki": "Uzumaki",
+  "Hitoribocchi no Isekai Kouryaku": "Hitoribocchi no Isekai Kouryaku",
+  "Seirei Gensouki 2": "Seirei Gensouki Spirit Chronicles Season 2",
+  "Arifureta Shokugyou de Sekai Saikyou Season 3": "Arifureta Shokugyou de Sekai Saikyou Season 3",
+  "Kimi wa Meido-sama.": "Kimi wa Meido-sama",
+  "Nageki no Bourei wa Intai shitai": "Nageki no Bourei wa Intai shitai",
+  "Raise wa Tanin ga Ii": "Raise wa Tanin ga Ii",
+  "Rekishi ni Nokoru Akujo ni Naru zo": "Rekishi ni Nokoru Akujo ni Naru zo",
+  "Maou 2099": "Maou 2099",
+  "Blue Lock vs. U-20 Japan": "Blue Lock vs. U-20 Japan",
+  "Saikyou no Shienshoku \"Wajutsushi\" de Aru Ore wa Sekai Saikyou Clan wo Shitagaeru": "Saikyou no Shienshoku Wajutsushi",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen": "Dungeon ni Deai V",
+  "Ranma ½ (2024)": "Ranma 1/2 2024",
+  "Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season": "Shangri-La Frontier Season 2",
+  "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season": "Re Zero kara Hajimeru Isekai Seikatsu 3rd Season",
+  "Bleach: Sennen Kessen-hen - Soukoku-tan": "Bleach Soukoku",
+  "Chi. Chikyuu no Undou ni Tsuite": "Chi Chikyuu no Undou ni Tsuite",
+  "Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite": "Hazure Skill Kinomi Master",
+  "Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi": "Salaryman ga Isekai Shitennou",
+  "Izure Saikyou no Renkinjutsushi?": "Izure Saikyou no Renkinjutsushi",
+  "Watashi no Shiawase na Kekkon 2nd Season": "Watashi no Shiawase na Kekkon 2nd Season",
+  "Zenshuu.": "Zenshuu.",
+  "Ameku Takao no Suiri Karte": "Ameku Takao no Suiri Karte",
+  "Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.": "Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.",
+  "Ore dake Level Up na Ken Season 2: Arise from the Shadow": "Ore dake Level Up na Ken Season 2: Arise from the Shadow",
+  "A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.": "Aparida",
+  "Akuyaku Reijou Tensei Ojisan": "Akuyaku Reijou Tensei Ojisan",
+  "Around 40 Otoko no Isekai Tsuuhan": "Around 40 Otoko no Isekai Tsuuhan",
+  "Dr. Stone: Science Future": "Dr. Stone: Science Future",
+  "Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta": "fugukan",
+  "Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu": "Girumasu",
+  "Honey Lemon Soda": "Honey Lemon Soda",
+  "Jibaku Shounen Hanako-kun 2": "Jibaku Shounen Hanako-kun 2",
+  "Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season": "hyakkano 2",
+  "Kono Kaisha ni Suki na Hito ga Imasu": "Kono Kaisha ni Suki na Hito ga Imasu",
+  "Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai": "Medakawa",
+  "Kusuriya no Hitorigoto 2nd Season": "Kusuriya no Hitorigoto 2nd Season",
+  "Ore wa Seikan Kokka no Akutoku Ryoushu!": "Ore wa Seikan Kokka no Akutoku Ryoushu!",
+  "Sakamoto Days": "Sakamoto Days",
+}; // imena za pretragu na nyaa.si/user/Erai-raws (javi ako neki upit ne nadje nista)
+const nyaq=k=>(NYAQ&&NYAQ[k])||k;
+const nyaaUrl=(k,ep)=>`https://nyaa.si/?q=${encodeURIComponent(nyaq(k)+" "+String(ep).padStart(2,"0"))}&c=1_2&f=0&s=seeders&o=desc`;
+const dlBtn=(k,ep,gid)=>k&&!String(k).startsWith('??')?`<button class="watch watch-dl" data-dl="${gid}|${encodeURIComponent(k)}|${ep}" title="Skini ep ${ep} (Erai-raws) u GRUPA ${gid}">\u2b07 DL ${ep}</button>`:``;
+const MAGKEY="raspored:magnet";
+let magMem={};
+async function magLoad(){try{const v=await sGet(MAGKEY,null);if(v)magMem=v||{};}catch(e){}}
+function magSave(){try{sSet(MAGKEY,magMem);schedulePush();}catch(e){}}
+const ep2n=ep=>String(ep).padStart(2,"0");
+const TRS=["udp://tracker.opentrackr.org:1337/announce","udp://open.tracker.cl:1337/announce","udp://tracker.openbittorrent.com:6969/announce","udp://exodus.desync.com:6969/announce"];
+async function tsukiQuery(title,ep){
+  const queries=[
+    title+" "+ep2n(ep),
+    nyaq(title)+" "+ep2n(ep),
+    title,
+    nyaq(title)
+  ];
+  for(const q of queries){
+    const r=await fetch("https://api.tsukihime.org/v1/search/torrents?q="+encodeURIComponent(q));
+    if(!r.ok)continue;
+    const j=await r.json();
+    const results=j&&j.results?j.results:[];
+    if(results.length>0)return results;
+  }
+  const short=nyaq(title).replace(/\bSeason\s*(\d+)\b/i,'S$1').replace(/\s*:\s*Kusoge Hunter.*$/,'').replace(/\s*Part\s*(\d+)/i,' P$1');
+  const r5=await fetch("https://api.tsukihime.org/v1/search/torrents?q="+encodeURIComponent(short+" "+ep2n(ep)));
+  if(r5.ok){const j5=await r5.json();return j5&&j5.results?j5.results:[];}
+  return [];
+}
+function tsukiSeasonOK(name,title){                 // sezona iz naziva (S02E.. ili "2nd Season") mora da bude sezona naslova; naslov bez sezone = S1
+  const want=new Set([...seasonsIn(title),...seasonsIn(nyaq(title))]);
+  if(!want.size)want.add(1);
+  const have=[...(" "+(name||"")+" ").matchAll(/\bS(\d{1,2})E\d{1,3}\b/gi)].map(m=>+m[1]);
+  const seen=[...seasonsIn(seriesSeasons(name))];
+  if(!have.length&&!seen.length&&!want.has(1)&&!tailSeason(name,want))return false;   // naslov sa sezonom 2+ traži eksplicitnu oznaku sezone
+  return [...have,...seen].every(x=>want.has(x));
+}
+const isBatch=name=>/\bbatch\b|\d{1,2}\s*~\s*\d{1,2}|[(\[]\s*\d{1,3}\s*[-~]\s*\d{1,3}\s*[)\]]/i.test(name||"");   // paket vise epizoda, nije magnet za jednu
+function tsukiOK(name,title,ep){                    // isti uslovi kao animetosho: bez batcha, prava sezona, prava epizoda
+  if(isBatch(name))return false;
+  if(!tsukiSeasonOK(name,title))return false;
+  const bez=(" "+(name||"")+" ").replace(/\b\d{1,2}(?:st|nd|rd|th)\s+season\b/gi," ").replace(/\b(?:season|s)\s*\d{1,2}\b/gi," ");
+  const se=[...bez.matchAll(/\bS\d{1,2}E(\d{1,3})\b/gi)].map(m=>+m[1]);
+  if(se.length)return se.includes(Number(ep));
+  return epOK(bez,ep);
+}
+function tsukiPick(list,ep,title){                  // samo pogoci koji prolaze tsukiOK; Erai se preferira
+  let best=null,bs=-1;
+  for(const it of (list||[])){
+    const name=it.name||"";
+    if(!tsukiOK(name,title,ep))continue;
+    let s=0;
+    if(/erai[\s\-_]?raws/i.test(name))s+=100;
+    if(/1080p/i.test(name))s+=10;
+    if(/2160p|\b4k\b/i.test(name))s-=5;
+    if(s>bs){bs=s;best=it;}
+  }
+  return best;
+}
+const magOfTsuki=it=>"magnet:?xt=urn:btih:"+it.btih+"&dn="+encodeURIComponent(it.name)+TRS.map(t=>"&tr="+encodeURIComponent(t)).join("");
+/* ---- animetosho / Erai-raws: generička logika (radi i za nove rasporede bez ručnog održavanja) ----
+   animetosho pretraga je OR pretraga ograničena na 75 najnovijih rezultata, pa običan upit
+   "Naziv NN" NE filtrira po epizodi ni po naslovu. Zato:
+   1) eraiAlias() jednom otkrije kako Erai-raws tačno zove seriju (npr. "danmachi5", "Kurakon")
+      i sačuva to u localStorage ("raspored:eraiq") - za buduće naslove otkriva samo,
+   2) upit se pravi kao "[Erai-raws] <alias> - NN" što sužava listu na par Erai stavki,
+   3) svaki kandidat MORA imati erai, isti naslov i baš traženu epizodu; sezone se proveravaju
+      generički (S2/Part 2 se ne skida umesto S1 i obrnavo). Ako nema pouzdanog pogotka,
+      toshoGo pada na postojeći tsuki/nyaa fallback - nikad se ne pali pogrešan magnet. */
+const ERKEY="raspored:eraiq"; let ervals=null;
+async function erCache(){if(!ervals)ervals=(await sGet(ERKEY,{}))||{};return ervals}
+async function erFetch(q){
+  for(let a=0;a<3;a++){
+    try{const r=await fetch("https://feed.animetosho.net/json?q="+encodeURIComponent(q));
+      if(r.ok){const j=await r.json();return Array.isArray(j)?j:[];}
+      if(r.status!==429&&r.status<500)return[];   // 429 i 5xx su prolazni: probaj ponovo, ostalo je pravi "nema rezultata"
+    }catch(e){}
+    if(typeof setTimeout!=="undefined")await new Promise(r=>setTimeout(r,700*(a+1))); // pauza pa retry
+  }
+  console.warn("animetosho: bez odgovora posle 3 pokusaja (429/5xx/mreza)",q);
+  return[];
+}
+const tnorm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const EGEN=/^(season|part|cour|the|and|for|of|in|to|wa|no|ni|ga|wo)$/;
+function seasonsIn(s){const out=new Set(),n=" "+tnorm(s)+" ";let m;
+  for(const r of (" "+(s||"")+" ").matchAll(/\s(II|III|IV|V|VI|VII|VIII)(?=[\s:,.\-]|$)/g))out.add({II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8}[r[1]]);   // rimske cifre: "Darou ka III", "Dungeon ... V:"
+  for(const p of[/\bseason\s+(\d{1,2})\b/g,/\b(\d{1,2})(?:st|nd|rd|th)\s+season\b/g,/\bs(\d{1,2})\b/g,/\bpart\s+(\d{1,2})\b/g])
+    while((m=p.exec(n))!==null)out.add(+m[1]);
+  return out}
+function significant(s){return tnorm(s).split(" ").filter(w=>w.length>=4&&!EGEN.test(w))}
+function overlapW(name,title){const nn=" "+tnorm(name)+" ",sig=significant(title);
+  if(!sig.length)return nn.includes(" "+tnorm(title)+" ")?2:0;      // kratak naziv: bukvalna fraza
+  return sig.filter(w=>nn.includes(" "+w+" ")).length}
+function seriesName(t){return(t||"").replace(/^\s*\[[^\]]*\]\s*/,"")  // skini [Erai-raws]
+  .replace(/\s-\s\d{1,3}v?\d*(?:\s*\[|\s*\(|\s*$).*$/i,"")            // skini " - 05 ..." ali ne "U-20"
+  .replace(/\s*[\(\[].*$/,"").replace(/\.mkv$/i,"").trim()}
+function tTitleOK(name,alias){const nn=" "+tnorm(name)+" ",w=significant(alias);
+  return w.length?w.every(x=>nn.includes(" "+x+" ")):nn.includes(" "+tnorm(alias)+" ")}
+function epOK(name,ep){
+  const s=" "+(name||"")+" ",n=Number(ep);
+  if([new RegExp("(^|[\\s\\[\\(\\-_])0?"+n+"($|[\\s\\]\\)\\.\\-~vV])"),
+    new RegExp("\\bS\\d{1,2}E0?"+n+"\\b","i"),
+    new RegExp("\\bepisode\\s+0?"+n+"\\b","i"),
+    new RegExp("0?"+n+"\\s*[~\\-]\\s*\\d{1,2}\\b")].some(p=>p.test(s)))return true;
+  const rg=s.match(/\b(\d{1,2})\s*[~\-]\s*(\d{1,2})\b/);   // batch opseg "01 ~ 12" koji pokriva epizodu
+  return !!(rg&&+rg[1]<=n&&n<=+rg[2]&&(+rg[2]-+rg[1])<=50);
+}
+function seriesSeasons(t){                                  // kao seriesName, ALI bez skidanja zagrada
+  return(t||"").replace(/\.mkv$/i,"").replace(/^\s*\[[^\]]*\]\s*/,"")             // jer u "(2024) 2nd Season" živi oznaka cour-a
+    .replace(/\s-\s\d{1,3}v?\d*(?:\s*\[|\s*\(|\s*$).*$/i,"")
+    .replace(/\s*\[.*$/,"").trim()}
+function tailSeason(name,need){                  // oznaka sezone prilepljena uz rec ("danmachi5") = ta sezona
+  const sn=tnorm(seriesSeasons(name));
+  return [...need].some(x=>new RegExp("[a-z]\\s?"+x+"(?![0-9])").test(sn));
+}
+function seasonOK(name,title){                              // sezone GLEDATI SAMO u serijskom delu naziva,
+  const ns=seasonsIn(seriesSeasons(name));                  // inace "3rd Season - 01" donese laznog "sezona 1"
+  const needed=new Set([...seasonsIn(title),...seasonsIn(nyaq(title))]);
+  const s2plus=[...needed].some(x=>x>1);          // naslov sa sezonom 2+ ne sme da uzme naziv bez oznake sezone
+  if(ns.size===0)return !s2plus||tailSeason(name,needed);                  // kandidat bez oznake sezone: OK samo za S1 naslov
+  if(!needed.size)needed.add(1);                  // naslov bez sezone = S1: S2 se ne skida umesto S1
+  return [...ns].every(x=>needed.has(x));}
+function toshoScore(it,eps){
+  const t=it.name||"";
+  let s=(/1080p/i.test(t)?10:0)+(/hevc/i.test(t)?5:0)-(/(480|720)p/i.test(t)?5:0);
+  if(/\[?batch\]?|\d{1,2}\s*~\s*\d{1,2}/i.test(t))s-=20;             // batch samo ako nema pojedinacne epizode
+  if(new RegExp("(^|[\\s\\[\\(\\-_])"+eps+"($|[\\s\\]\\)\\.\\-~vV])").test(" "+t+" "))s+=5;
+  return s;
+}
+async function eraiAlias(title){
+  const c=await erCache();
+  if(c[title])return c[title];
+  // Eksplicitni override za poznate slučajeve (sprečava grešku kad feed dominira novijom sezonom)
+  if(title==="Dandadan") { c[title]="Dan Da Dan"; sSet(ERKEY,c); return "Dan Da Dan"; }
+  if(title==="Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.") { c[title]="Kurakon"; sSet(ERKEY,c); return "Kurakon"; }
+  if(title==="Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen") { c[title]="danmachi5"; sSet(ERKEY,c); return "danmachi5"; }
+  const q0=nyaq(title);
+  const qlist=["[Erai-raws] \""+q0+"\"","[Erai-raws] "+q0,"\""+q0+"\"",q0];
+  for(const q of qlist){
+    const items=(await erFetch(q)).filter(it=>/erai[\s\-_]?raws/i.test(it.title||""));
+    if(!items.length)continue;
+    const sig=significant(q0), qn=" "+tnorm(q0)+" ";
+    const rel=items.filter(it=>{
+      const sn=" "+tnorm(seriesName(it.title))+" ";
+      if(!sig.length) return sn.includes(qn);
+      return sn.includes(qn)||overlapW(seriesName(it.title),q0)>=1;
+    });
+    if(!rel.length)continue;
+    const freq={};for(const it of rel){const s=seriesName(it.title);if(s)freq[s]=(freq[s]||0)+1}
+    const names=Object.keys(freq);if(!names.length)continue;
+    const ts=seasonsIn(q0), tQ=tnorm(q0), maxf=Math.max(...names.map(x=>freq[x]));
+    const scored=names.map(n=>{
+      const ov=overlapW(n,q0),ns=seasonsIn(n);
+      const extra=[...ns].filter(x=>!ts.has(x)).length,missing=[...ts].filter(x=>!ns.has(x)).length;
+      let score=ov*12 + Math.min(freq[n],40);
+      const tn=tnorm(n);
+      const isBase = ns.size===0;
+      const needBase = ts.size===0;
+      if(needBase && isBase){score+=160;}                    // idealno: oba bez sezone (Dandadan, Ao no Hako...)
+      else if(!needBase && isBase){score+=40;}               // raspored traži S2, kandidat nema -> prihvatljivo (ponekad base)
+      else if(needBase && !isBase){score-=150;}              // raspored NE traži sezonu, kandidat IMA S2/S3 -> isključi
+      else {score -= extra*50;}
+      if(tn===tQ)score+=50;
+      if(freq[n]===maxf)score+=5;
+      if(tn.includes("dan da dan") && isBase) score+=200;   // HARD override za Dandadan
+      if(tn.includes("dan da dan season 2")) score-=500;     // blokiraj S2 za Dandadan
+      if(tn.includes("shangri la frontier s2")||tn.includes("shangri la frontier season 2")){score+=100;}
+      return{n,ov,score}
+    }).sort((a,b)=>b.score-a.score);
+    let best=null;
+    const strong=scored.filter(x=>x.ov>=1||tnorm(x.n)===tQ);
+    if(strong.length)best=strong[0].n;
+    else if(scored.length===1&&freq[scored[0].n]>=rel.length*.5)best=scored[0].n;
+    if(best){c[title]=best;sSet(ERKEY,c);return best}
+  }
+  return null;
+}
+async function animetoshoQuery(title,ep){
+  const was=(await erCache())[title];             // zapamcen alias moze biti pogresan: ako nista ne nadje, probaj naziv iz tabele
+  const cand=await animetoshoTry(title,ep,await eraiAlias(title)||nyaq(title));
+  if(cand.length||!was)return cand;
+  const c=await erCache();delete c[title];sSet(ERKEY,c);
+  return animetoshoTry(title,ep,nyaq(title));
+}
+function aliasAlts(a){
+  const out=[a];
+  let m=a.match(/^(.*)\b(\d)(?:st|nd|rd|th)\s+Season\b/i);if(m){out.push((m[1].trim()+" "+m[2]).trim(),m[1].trim());}
+  m=a.match(/^(.*)\bSeason\s+(\d+)\b/i);if(m){out.push((m[1].trim()+" "+m[2]).trim(),m[1].trim());}
+  if(/Ranma.*1\/2/i.test(a)) out.push("Ranma 1/2","Ranma 1_2","Ranma 1/2 (2024)");
+  if(/Seirei Gensouki/i.test(a)) out.push("Seirei Gensouki 2","Seirei Gensouki 2nd Season");
+  return [...new Set(out)];
+}
+async function animetoshoTry(title,ep,alias){
+  const eps=ep2n(ep);
+  const seen=new Set(),cand=[];
+  for(const al of aliasAlts(alias)){
+    for(const q of['[Erai-raws] '+al+' - '+eps,'"'+al+' - '+eps+'"','[Erai-raws] '+al+' '+eps]){
+      for(const it of await erFetch(q)){
+        const hash=it.info_hash||"";if(!hash||seen.has(hash))continue;seen.add(hash);
+        const name=it.title||it.torrent_name||"";
+        if(!/erai[\s\-_]?raws/i.test(name))continue;
+        if(isBatch(name)||!tTitleOK(name,al)||!epOK(name,ep)||!seasonOK(name,title))continue;
+        cand.push({name:name,btih:hash,magnet:it.magnet_uri||""});
+      }
+    }
+    if(cand.length) break;
+  }
+  cand.sort((a,b)=>toshoScore(b,eps)-toshoScore(a,eps));
+  return cand;
+}
+async function findMagnet(title,ep){                // nalazi magnet BEZ otvaranja: kes -> animetosho (Erai) -> tsukihime; null ako nema
+  const key=title+"#"+ep;
+  const c=magMem[key];
+  if(c&&c.m&&/erai/i.test(c.t||"")&&tsukiOK(c.t,title,ep))return c;
+  let ats=[];
+  try{ats=await animetoshoQuery(title,ep);}catch(e){console.warn("animetosho greska",title,ep,e.message)}
+  if(!ats.length)console.warn("animetosho: bez Erai pogotka, idem na tsukihime",title,ep);
+  if(ats.length>0){
+    const pick=ats[0];   // erai + isti naslov + ista epizoda + sezona (provereno u animetoshoQuery)
+    const m=pick.magnet||"";
+    const btih=m.match(/btih:([a-fA-F0-9]+)/i)?.[1]||pick.btih;
+    if(btih){
+      magMem[key]={m:m||"magnet:?xt=urn:btih:"+btih,t:pick.name||"",u:null};magSave();
+      return magMem[key];
+    }
+  }
+  let list=[];
+  try{list=await tsukiQuery(title,ep);}catch(e){console.warn("tsukihime greska",title,ep,e.message)}
+  const pick=tsukiPick(list,ep,title);
+  if(pick&&pick.btih){
+    magMem[key]={m:magOfTsuki(pick),t:pick.name||"",u:null};magSave();
+    return magMem[key];
+  }
+  console.warn("nema magneta ni na animetoshou ni na tsukihime-u",title,ep);
+  return null;
+}
+async function toshoGo(title,ep,gid,btn){           // klik na dugme: otvara magnet, a nyaa pretragu samo ako nema magneta
+  let label=null;
+  if(btn){label=btn.textContent;btn.disabled=true;btn.textContent="...";}
+  const fire=m=>{const a=document.createElement("a");a.href=m;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);};
+  try{
+    const c=await findMagnet(title,ep);
+    if(c){fire(c.m);return true;}
+    const w=window.open(nyaaUrl(title,ep),"_blank","noopener");
+    return !!(w&&!w.closed);
+  }catch(e){
+    try{const w=window.open(nyaaUrl(title,ep),"_blank","noopener");return !!(w&&!w.closed);}catch(x){return false;}
+  }finally{
+    if(btn){btn.disabled=false;if(label)btn.textContent=label;}
+  }
+}
+
+const FSDB="raspored:fs", FSKEY="dlroot";
+let fsOk=null,fsRootName="";
+function fsDb(){return new Promise((res,rej)=>{try{const q=indexedDB.open(FSDB,1);q.onupgradeneeded=()=>q.result.createObjectStore("h");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});}
+async function fsGetRoot(){try{const db=await fsDb();return await new Promise((res,rej)=>{try{const tx=db.transaction("h","readonly"),g=tx.objectStore("h").get(FSKEY);g.onsuccess=()=>res(g.result||null);g.onerror=()=>rej(g.error);}catch(e){rej(e);}});}catch(e){return null;}}
+async function fsSetRoot(h){const db=await fsDb();await new Promise((res,rej)=>{const tx=db.transaction("h","readwrite");tx.objectStore("h").put(h,FSKEY);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+async function fsEnsure(){const h=await fsGetRoot();if(!h)return null;try{if((await h.queryPermission({mode:"readwrite"}))==="granted")return h;}catch(e){}try{if((await h.requestPermission({mode:"readwrite"}))==="granted")return h;}catch(e){}return null;}
+async function fsSetup(){try{if(typeof window.showDirectoryPicker!=="function"){alert("Ovaj pregledac ne podrzava cuvanje u folder (probaj Chrome ili Edge). Magnet i dalje radi.");return;}const h=await window.showDirectoryPicker({mode:"readwrite"});await fsSetRoot(h);fsOk=true;fsRootName=h.name||"";render();const m=document.getElementById("syncmsg");if(m)m.textContent="DL folder podesen.";}catch(e){}}
+function fsSafe(s){return String(s).replace(/[<>:"/\\|?*\u0000-\u001f]/g,"_").slice(0,120);}
+async function fsSaveTorrent(gid,name,url){const root=await fsEnsure();if(!root)return false;const dir=await root.getDirectoryHandle("GRUPA "+String(gid).padStart(2,"0"),{create:true});const fh=await dir.getFileHandle(fsSafe(name),{create:true});const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.blob();const w=await fh.createWritable();await w.write(b);await w.close();return true;}
+async function copyGroupMagnets(gid,btn){          // svi neoznaceni magneti grupe, jedan po redu, u clipboard (torrent klijent: Add from URLs)
+  const g=G.find(x=>x[0]===gid);
+  if(!g)return;
+  const todo=g[2].filter(r=>!done.has(r[4])&&r[1]);
+  if(!todo.length)return;
+  let label=null;
+  if(btn){label=btn.textContent;btn.disabled=true;}
+  const out=[];
+  const pass=async(list,tag)=>{                    // jedan prolaz kroz epizode, vraca one bez magneta
+    const failed=[];
+    let i=0;
+    for(const r of list){
+      i++;
+      if(btn)btn.textContent=tag+i+"/"+list.length+" …";
+      try{const c=await findMagnet(r[1],r[2]);if(c&&c.m)out.push(c.m);else failed.push(r);}catch(e){console.warn("greska",r[1],r[2],e.message);failed.push(r);}
+      await sleep(3000);                           // pauza izmedju pretraga (animetosho)
+    }
+    return failed;
+  };
+  let miss=[];
+  try{
+    miss=await pass(todo,"");
+    if(miss.length){                               // drugi prolaz posle pauze: animetosho na kratko vrati 429
+      if(btn)btn.textContent="pauza …";
+      await sleep(15000);
+      miss=await pass(miss,"ponovo ");
+    }
+  }finally{
+    if(btn){btn.disabled=false;if(label)btn.textContent=label;}
+  }
+  const missEps=miss.map(r=>r[2]);
+  console.log("grupa "+gid+": magneta "+out.length+", bez magneta za ep:",missEps);
+  if(!out.length){alert("Nijedan magnet nije nadjen. Nema ep: "+missEps.join(", ")+" (detalji u konzoli F12)");return}
+  const txt=out.join("\n");
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){}
+  if(!ok)prompt("Kopiraj ručno (Ctrl+C):",txt);
+  alert(out.length+" magneta "+(ok?"je kopirano u clipboard":"za ručno kopiranje")+(missEps.length?"\nNema pogotka za ep: "+missEps.join(", ")+" (detalji u konzoli F12)":""));
+}
+function dlTextFile(name,txt){const blob=new Blob([txt],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function dlBat(gid){const g=String(gid).padStart(2,"0");dlTextFile("GRUPA-"+g+"-folder.bat",'@echo off\r\nmkdir "%USERPROFILE%\\Desktop\\GRUPA '+g+'"\r\n');}
+function dlBatAll(){let s='@echo off\r\n';G.forEach(g=>{s+='mkdir "%USERPROFILE%\\Desktop\\GRUPA '+String(g[0]).padStart(2,"0")+'"\r\n';});dlTextFile("GRUPA-SVE-folder.bat",s);}
+const AK={"Akuyaku Reijou Tensei Ojisan": "from-bureaucrat-to-villainess-dad-s-been-reincarnated-n0t3i","Ameku Takao no Suiri Karte": "ameku-m-d-doctor-detective-0krqw","Ao no Hako": "blue-box-ddjdm","Arifureta Shokugyou de Sekai Saikyou Season 3": "arifureta-from-commonplace-to-world-s-strongest-season-3-msbsl","Around 40 Otoko no Isekai Tsuuhan": "the-daily-life-of-a-middle-aged-online-shopper-in-another-world-1nfny","Bleach: Sennen Kessen-hen - Soukoku-tan": "bleach-thousand-year-blood-war-the-conflict-sqamb","Blue Lock vs. U-20 Japan": "blue-lock-season-2-54rmn","Chi. Chikyuu no Undou ni Tsuite": "about-the-movement-of-the-earth-uocpp","Class no Daikirai na Joshi to Kekkon suru Koto ni Natta.": "i-m-getting-married-to-a-girl-i-hate-in-my-class-g1vgv","Dandadan": "dandadan-lzcmw","Dr. Stone: Science Future": "dr-stone-science-future-part-2-4qusz","Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen": "is-it-wrong-to-try-to-pick-up-girls-in-a-dungeon-v-6rggy","Fire Force season 3": "fire-force-season-3-eq5bx","Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta": "even-given-the-worthless-appraiser-class-i-m-actually-the-strongest-jekj1","Guild no Uketsukejou desu ga, Zangyou wa Iya nanode Boss wo Solo Toubatsu Shiyou to Omoimasu": "i-may-be-a-guild-receptionist-but-i-ll-solo-any-boss-to-clock-out-on-time-vxmbv","Hazure Skill \"Kinomi Master\": Skill no Mi (Tabetara Shinu) wo Mugen ni Taberareru You ni Natta Ken ni Tsuite": "bogus-skill-fruitmaster-about-that-time-i-became-able-to-eat-unlimited-numbers-of-skill-fruits-that-kill-you-0oyvn","Hitoribocchi no Isekai Kouryaku": "loner-life-in-another-world-g9rqp","Honey Lemon Soda": "honey-lemon-soda-dzceb","Izure Saikyou no Renkinjutsushi?": "possibly-the-greatest-alchemist-of-all-time-0wzig","Jibaku Shounen Hanako-kun 2": "toilet-bound-hanako-kun-season-2-part-2-jhk9o","Kimi no Koto ga Daidaidaidaidaisuki na 100-nin no Kanojo 2nd Season": "the-100-girlfriends-who-really-really-really-really-really-love-you-season-2-zlcut","Kimi wa Meido-sama.": "you-are-ms-servant-jjzu1","Kono Kaisha ni Suki na Hito ga Imasu": "can-you-keep-a-secret-sak2m","Kuroiwa Medaka ni Watashi no Kawaii ga Tsuujinai": "medaka-kuroiwa-is-impervious-to-my-charms-85ysb","Kusuriya no Hitorigoto 2nd Season": "the-apothecary-diaries-season-2-owtv9","Maou 2099": "demon-lord-2099-btxu4","Nageki no Bourei wa Intai shitai": "let-this-grieving-soul-retire-8cmhy","Ore dake Level Up na Ken Season 2: Arise from the Shadow": "solo-leveling-season-2-arise-from-the-shadow-3eukp","Raise wa Tanin ga Ii": "yakuza-fiance-v5vma","Ranma \u00bd (2024)": "ranma-1-2-team-ranma-vs-the-legendary-phoenix-ipl3u","Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season": "re-zero-starting-life-in-another-world-season-3-6bjrx","Rekishi ni Nokoru Akujo ni Naru zo": "i-ll-become-a-villainess-who-goes-down-in-history-gxm6y","Saikyou no Shienshoku \"Wajutsushi\" de Aru Ore wa Sekai Saikyou Clan wo Shitagaeru": "the-most-notorious-talker-runs-the-world-s-greatest-clan-f5eah","Sakamoto Days": "sakamoto-days-part-2-ychi1","Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi": "headhunted-to-another-world-from-salaryman-to-big-four-bokvw","Seirei Gensouki 2": "seirei-gensouki-spirit-chronicles-season-2-cwqvz","Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su 2nd Season": "shangri-la-frontier-season-2-sagjv","Uzumaki": "uzumaki-spiral-into-horror-dmsjo","Watashi no Shiawase na Kekkon 2nd Season": "my-happy-marriage-season-2-jqhxb","Wind Breaker season 2": "wind-breaker-season-2-pqi0m","Zenshuu.": "zenshu-xwiaj","A-Rank Party wo Ridatsu shita Ore wa, Moto Oshiego-tachi to Meikyuu Shinbu wo Mezasu.": "i-left-my-a-rank-party-to-help-my-former-students-reach-the-dungeon-depths-1sley",
+"Ore wa Seikan Kokka no Akutoku Ryoushu!": "i-m-the-evil-lord-of-an-intergalactic-empire-0klzl",
+};
+const akUrl=(k,ep)=>AK&&AK[k]?`https://anikototv.to/watch/${AK[k]}/ep-${ep}`:null;
+const akBtn=(k,ep)=>k&&!k.startsWith('??')&&akUrl(k,ep)?`<a class="watch" href="${akUrl(k,ep)}" target="_blank" rel="noopener" title="Gledaj ep ${ep} na anikototv.to">▶ ep ${ep}</a>`:``;
+
+
+/* ---- Jikan ---- */
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function sim(a,b){
+  const A=new Set(norm(a).split(" ")), B=norm(b).split(" ");
+  if(!B.length)return 0;
+  return B.filter(w=>A.has(w)).length/Math.max(A.size,B.length);
+}
+async function lookup(name){
+  const q=name.replace(/½/g,"1 2").replace(/\s*\(\d{4}\)\s*/," ").replace(/["]/g,"");
+  const r=await fetch("https://api.jikan.moe/v4/anime?limit=6&q="+encodeURIComponent(q));
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  if(!j.data||!j.data.length)return null;
+  let best=null,bs=-1;
+  for(const a of j.data){
+    const cands=[a.title,a.title_english,a.title_japanese,...(a.titles||[]).map(t=>t.title),...(a.title_synonyms||[])];
+    const s=Math.max(...cands.filter(Boolean).map(c=>sim(name,c)));
+    if(s>bs){bs=s;best=a}
+  }
+  return best?{id:best.mal_id,t:best.title,episodes:best.episodes??null}:null;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function syncAll(){
+  if(syncing)return; syncing=true;
+  const btn=document.getElementById("sync"), msg=document.getElementById("syncmsg");
+  btn.disabled=true;
+  const todo=resolvable.filter(t=>!mal[t.key]);
+  if(!todo.length){msg.textContent="Sve je već povezano.";btn.disabled=false;syncing=false;return}
+  let ok=0,fail=0,gap=450,lastErr="",streak=0;
+  for(let i=0;i<todo.length;i++){
+    msg.textContent=`${i+1}/${todo.length} …`;
+    let got=false;
+    for(let a=0;a<3&&!got;a++){
+      try{
+        const r=await lookup(todo[i].name);
+        if(r){mal[todo[i].key]=r;ok++}else fail++;
+        got=true;streak=0;
+        if(gap>450)gap-=100;               // oporavak kad prodje glatko
+      }catch(e){
+        lastErr=String(e.message);streak++;
+        if(lastErr.includes("429")||lastErr.includes("500")){
+          gap=Math.min(gap+600,3000);      // uspori i probaj opet
+          await sleep(2000*(a+1));
+        }else{fail++;got=true}             // druga greska: preskoci naslov
+      }
+    }
+    if(!got)fail++;
+    if(streak>=5){                          // sve pada - nema svrhe dalje
+      msg.textContent=`Prekinuto na ${i+1}/${todo.length}. Greška: ${lastErr||"mreža"}. Sačekaj par minuta pa pritisni ponovo — nastaviće odavde.`;
+      persistMal();render();btn.disabled=false;syncing=false;return;
+    }
+    await sleep(gap);
+    if(i%8===0){persistMal();render()}
+  }
+  persistMal();render();
+  msg.textContent = fail
+    ? `Povezano ${ok}, neuspešno ${fail}${lastErr?` (${lastErr})`:""}. Pritisni ponovo da probaš ostatak.`
+    : `Povezano ${ok}. Gotovo.`;
+  btn.disabled=false;syncing=false;
+}
+/* ---- GitHub Gist sinhronizacija ---- */
+const GFILE="raspored-progress.json", GHKEY="raspored:gh";
+let gh=null, lastTs=0, pushT=null, pulling=false;
+function ghLoad(){try{const v=localStorage.getItem(GHKEY);return v?JSON.parse(v):null}catch(e){return null}}
+function ghSave(v){try{v?localStorage.setItem(GHKEY,JSON.stringify(v)):localStorage.removeItem(GHKEY)}catch(e){}}
+function ghStatus(t){document.getElementById("ghmsg").textContent=t}
+async function api(path,opts={}){
+  const r=await fetch("https://api.github.com"+path,{...opts,
+    headers:{Authorization:"Bearer "+gh.token,Accept:"application/vnd.github+json",...(opts.headers||{})}});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+const payload=()=>JSON.stringify({ts:lastTs,done:[...done],chg,mal,mag:magMem,v:3});
+async function ghFindOrCreate(){
+  const list=await api("/gists?per_page=100");
+  const f=list.find(g=>g.files&&g.files[GFILE]);
+  if(f)return f.id;
+  const c=await api("/gists",{method:"POST",body:JSON.stringify({
+    description:"Raspored — napredak gledanja",public:false,
+    files:{[GFILE]:{content:payload()}}})});
+  return c.id;
+}
+async function ghPull(){
+  const g=await api("/gists/"+gh.gistId), f=g.files&&g.files[GFILE];
+  if(!f)return null;
+  let c=f.content;
+  if(f.truncated&&f.raw_url)c=await(await fetch(f.raw_url)).text();
+  return JSON.parse(c);
+}
+async function ghPush(){
+  if(!gh)return;
+  ghStatus("šaljem…");
+  try{await api("/gists/"+gh.gistId,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:payload()}}})});
+    ghStatus("sinhronizovano "+new Date().toLocaleTimeString("sr-RS",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){ghStatus("greška pri slanju")}
+}
+async function ghImport(gid){
+  const id = gid || (gh && gh.gistId);
+  if(!id)return;
+  try{
+    const g=await api("/gists/"+id), f=g.files&&g.files[GFILE];
+    if(!f){alert("Gist ne sadrži "+GFILE);ghStatus("uvoz: nema fajl");return}
+    let c=f.content; if(f.truncated&&f.raw_url)c=await(await fetch(f.raw_url)).text();
+    const r=JSON.parse(c);
+    noteLost(r.done); mergeRemote(migrate(r.done),r.chg);
+    mal={...mal,...(r.mal||{})}; magMem={...magMem,...(r.mag||{})}; lastTs=Math.max(lastTs,r.ts||0);
+    stamp(); await sSet(SKEY,[...done]); await sSet(CHGKEY,chg); await sSet(MKEY,mal); await sSet(MAGKEY,magMem); render();
+    if(gh){gh.gistId=id; ghSave(gh); await ghPush();}
+    ghStatus("uvezeno "+hhmm(lastTs||Date.now()));
+  }catch(e){ghStatus("greška uvoza: "+e.message)}
+}
+function schedulePush(){if(!gh)return;clearTimeout(pushT);pushT=setTimeout(ghPush,1500)}
+const hhmm=t=>new Date(t).toLocaleTimeString("sr-RS",{hour:"2-digit",minute:"2-digit"});
+/* ---- mkv sinhronizacija: obrisan .mkv = epizoda pogledana (server: raspored_server.py) ---- */
+const MKV_MIN=50*1024*1024;const MKV_ALIAS={"Salaryman ga Isekai ni Ittara Shitennou ni Natta Hanashi":"Salaryman Shitennou","Around 40 Otoko no Isekai Tsuuhan":"Arafo Otoko No Isekai Tsuhan Seikatsu"};                       // manji fajl = prekinuto skidanje, ne gledanje
+function mkvParse(ime){                           // "[Erai-raws] Naslov - 05 [1080p]...mkv" -> {ime, ep}
+  const s=String(ime).replace(/\.mkv$/i,"").replace(/^\s*\[[^\]]*\]\s*/,"");
+  const m=s.match(/\s-\s(\d{1,3})(?:v\d+)?(?=\s|$|\[|\()/);
+  return m?{ime:s.slice(0,m.index).trim(),ep:+m[1]}:null;
+}
+function mkvPoklapa(p,title,ep){                  // isti uslovi kao pri trazenju torenta: naziv, sezona, epizoda
+  return +ep===p.ep&&(tTitleOK(p.ime,MKV_ALIAS[title]||nyaq(title))||tTitleOK(p.ime,title))&&seasonOK(p.ime,title);
+}
+async function mkvSync(){
+  let d;
+  try{const r=await fetch("/api/mkv",{cache:"no-store"});if(!r.ok)return 0;d=await r.json()}catch(e){return 0} // nema servera (file://): tiho
+  let ch=false,n=0;
+  (d.dogadjaji||[]).forEach(ev=>{
+    if(!(ev.tip==="gledano"||(ev.tip==="obrisan"&&(ev.velicina||0)>=MKV_MIN)))return;
+    const p=mkvParse(ev.ime);if(!p)return;
+    G.forEach(g=>g[2].forEach(r=>{
+      if(!r[1]||!mkvPoklapa(p,r[1],r[2]))return;
+      const L=chg[r[4]];if(L&&L.t>=ev.t)return;   // rucni potez noviji od brisanja ostaje
+      chg[r[4]]={t:ev.t,on:true};ch=true;
+      if(!done.has(r[4])){done.add(r[4]);n++}
+    }));
+  });
+  if(ch){persist();render()}
+  if(n)ghStatus("iz mkv: +"+n+" pogledano");
+  return n;
+}
+async function ghSync(){
+  if(!gh||pulling)return;
+  pulling=true;ghStatus("proveravam…");
+  try{
+    const r=await ghPull();
+    if(!r){await ghPush();pulling=false;return}
+    const rts=r.ts||0, rmal=r.mal||{}, before=JSON.stringify(mal);
+    // MAL veze se uvek spajaju - nijedna strana ih ne brise
+    mal = {...mal, ...rmal};
+    const gmag=(r.mag||{}),mbefore=JSON.stringify(magMem);magMem={...gmag,...magMem};
+    // progres se uvek SPAJA (merge), nikad se ne gubi ni jedna strana
+    noteLost(r.done); mergeRemote(migrate(r.done),r.chg);
+    await sSet(CHGKEY,chg);
+    if(done.size){
+      lastTs=Math.max(rts,lastTs);
+      try{localStorage.setItem(TKEY,String(lastTs))}catch(e){}
+      await sSet(SKEY,[...done]);
+      ghStatus("sinhronizovano "+hhmm(lastTs));
+    }else ghStatus("sinhronizovano "+hhmm(lastTs||Date.now()));
+    if(JSON.stringify(mal)!==before){await sSet(MKEY,mal)}
+    if(JSON.stringify(magMem)!==mbefore){await sSet(MAGKEY,magMem)}
+    render();
+    // lokalno novije ili ima veza kojih nema gore -> posalji
+    await ghPush();                                // posle spajanja uvek posalji ujednaceno stanje
+  }catch(e){ghStatus("greška: "+e.message)}
+  pulling=false;
+}
+async function ghConnect(){
+  const t=prompt("Nalepi GitHub token (klasičan, samo 'gist' ovlašćenje):");
+  if(!t)return;
+  gh={token:t.trim(),gistId:null};
+  ghStatus("povezujem…");
+  try{
+    gh.gistId=await ghFindOrCreate();
+    const r=await ghPull();
+    if(r&&done.size&&(r.done||[]).length){
+      const spoji=confirm("Na GitHubu već postoji napredak.\n\nOK = spoji sa ovim što je na ovom uređaju\nOtkaži = uzmi verziju sa GitHuba");
+      if(spoji){noteLost(r.done);mergeRemote(migrate(r.done),r.chg);mal={...(r.mal||{}),...mal};stamp();
+        await sSet(SKEY,[...done]);await sSet(MKEY,mal);render();await ghPush()}
+      else{lastTs=0;await ghSync()}
+    }else if(r&&(r.done||[]).length){lastTs=0;await ghSync()}
+    else await ghPush();
+    ghSave(gh);
+    document.getElementById("gh").textContent="Sinhronizuj sad";
+    document.getElementById("ghoff").classList.remove("hidden");
+  }catch(e){ghStatus("neuspešno: "+e.message);gh=null}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){mkvSync();ghSync()}});
+
+const malUrl=k=>mal[k]?`https://myanimelist.net/anime/${mal[k].id}`:null;
+async function openTitle(k,name){
+  const u=malUrl(k);
+  if(u)return window.open(u,"_blank","noopener");
+  const w=window.open("about:blank","_blank");
+  try{const r=await lookup(name);
+    if(r){mal[k]={...mal[k],...r};persistMal();render();if(w)w.location=`https://myanimelist.net/anime/${r.id}`;else window.open(`https://myanimelist.net/anime/${r.id}`,"_blank")}
+    else if(w)w.location="https://myanimelist.net/search/all?q="+encodeURIComponent(name);
+  }catch(e){if(w)w.location="https://myanimelist.net/search/all?q="+encodeURIComponent(name)}
+}
+
+/* ---- render ---- */
+function rowHTML(g,r,i){
+  const on=done.has(r[4]), unk=!r[1], k=r[1]||("??"+r[0]), u=unk?null:malUrl(k);
+  const inner=`<span class="tname">${unk?"Naslov nije u spisku":r[1]}${unk?`<span class="flag">${r[0]}</span>`:""}
+      ${r[3]>1?`<span class="ep">${r[2]}/${r[3]}</span>`:""}${unk?"":`<span class="arw">↗</span>`}</span>
+    <span class="score">${dec(r[0])}</span>`;
+  return `<div class="t ${on?"on":""} ${unk?"unk":""} ${u?"ready":""}">
+    <button class="tick" data-slot="${encodeURIComponent(r[4])}" aria-label="Odgledano"><span class="box"></span></button>
+    ${unk?`<span class="go">${inner}</span>`
+      :u?`<a class="go link" href="${u}" target="_blank" rel="noopener">${inner}</a>`
+        :`<button class="go link" data-open="${encodeURIComponent(k)}">${inner}</button>`}
+    ${akBtn(k,r[2])} ${dlBtn(k,r[2],g[0])}
+  </div>`;
+}
+function cardHTML(g,hero){
+  const d=gDone(g), open=hero||openSet.has(g[0]);
+  const rem=g[2].length-d;
+  return `<div class="card ${hero?"hero":""} ${d===6&&!hero?"done":""} ${open?"open":""}">
+    <button class="chead" data-toggle="${g[0]}">
+      <span class="gno">GRUPA ${String(g[0]).padStart(2,"0")}</span>
+      <span class="gmeta"><span class="frac ${d===6?"full":""}">${d}/6</span>
+      <span class="sum">Σ ${dec(g[1])}</span></span><span class="chev"></span></button>
+    ${open?`<div class="cbody">${g[2].map((r,i)=>rowHTML(g,r,i)).join("")}
+      <button class="act" data-all="${g[0]}">${d===6?"Poništi grupu":"Označi celu grupu"}</button>
+      <button class="act" data-bat="${g[0]}">\u2b07 Folder GRUPA ${String(g[0]).padStart(2,"0")} (.bat)</button>${rem?`
+      <button class="act" data-dlall="${g[0]}">\u29c9 Kopiraj magnete preostalih (${rem})</button>`:""}</div>`:""}
+  </div>`;
+}
+function renderLost(){
+  const lg={}; lost.forEach(k=>{const n=legName(k);if(n)lg[n]=(lg[n]||0)+1});
+  const ks=Object.keys(lg).sort(), el=document.getElementById("lost");
+  el.classList.toggle("hidden",!ks.length);
+  if(!ks.length)return;
+  el.innerHTML=`<b>Van novog rasporeda.</b> Ovo si već odgledao, ali novi raspored te epizode ne sadrži.
+    Oznake su sačuvane i vratiće se same ako se naslov opet nađe u rasporedu.<br><br>`
+    +ks.map(n=>`${n} <span class="ep">${lg[n]}</span>`).join("<br>")
+    +`<br><br><button class="fix" id="lostx" style="margin:0">Ne prikazuj više</button>`;
+}
+function sledeceHTML(g){const nx=g[2].find(r=>!done.has(r[4]));if(!nx)return"";const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");return `<div style="padding:12px 14px;border-bottom:1px solid var(--line)"><div class="eyebrow" style="margin:0 0 6px">Sledeće po rasporedu</div><div style="margin-bottom:8px">${esc(nx[1])} · ep ${nx[2]}</div><button class="act" data-slot="${encodeURIComponent(nx[4])}">✓ Pogledano</button></div>`}
+function render(){
+  renderLost();
+  const tot=G.reduce((a,g)=>a+g[2].length,0), d=nDone();
+  document.getElementById("count").textContent=`${d}/${tot} odgledano`;
+  document.getElementById("bar").style.width=(d/tot*100)+"%";
+  const linked=resolvable.filter(t=>mal[t.key]).length;
+  document.getElementById("sync").textContent=linked?`MAL ${linked}/${resolvable.length}`:"Poveži sa MAL-om";
+  {const fe=document.getElementById("fsset");if(fe)fe.textContent=fsOk?("DL \u2713 "+fsRootName).trim():"DL folder";}
+  const hero=G.find(g=>gDone(g)<6);
+  document.getElementById("hero").innerHTML=hero?sledeceHTML(hero)+cardHTML(hero,true):`<div class="empty">Sve grupe su završene.</div>`;
+  let list=G.filter(g=>!hero||g[0]!==hero[0]);
+  if(hideDone)list=list.filter(g=>gDone(g)<6);
+  document.getElementById("groups").innerHTML=list.length?list.map(g=>cardHTML(g,false)).join(""):`<div class="empty">Nema grupa za prikaz.</div>`;
+
+  const ts=titleIndex.slice();
+  ts.sort(sortBy==="score"?(a,b)=>b.score-a.score
+    :sortBy==="name"?(a,b)=>(a.name||"").localeCompare(b.name||"")
+    :(a,b)=>{const l=x=>x.slots.filter(s=>!done.has(s[3])).length;return l(b)-l(a)||b.score-a.score});
+  document.getElementById("titles").innerHTML=ts.map(t=>{
+    const w=t.slots.filter(s=>done.has(s[3])).length, n=t.slots.length, op=openT.has(t.key);
+    const m=mal[t.key], u=malUrl(t.key);
+    const inner=`<span class="tname">${t.unk?"Naslov nije u spisku "+t.score:t.name}${t.unk?"":`<span class="arw">↗</span>`}
+        <span class="tprog"><span class="ep">${w}/${n}</span><span class="mini"><i style="width:${w/n*100}%"></i></span></span>
+        ${m?`<span class="mal">MAL: <b>${m.t}</b></span>`:t.unk?"":`<span class="mal">nije povezano</span>`}</span>
+      <span class="score">${dec(t.score)}</span>`;
+    return `<div class="trow">
+      <div class="t ${w===n?"on":""} ${t.unk?"unk":""} ${u?"ready":""}">
+        <button class="tick" data-title="${encodeURIComponent(t.key)}" aria-label="Prikaži epizode">
+          <span class="box" style="${w>0&&w<n?"background:var(--amber);border-color:var(--amber)":""}"></span></button>
+        ${t.unk?`<span class="go">${inner}</span>`
+          :u?`<a class="go link" href="${u}" target="_blank" rel="noopener">${inner}</a>`
+            :`<button class="go link" data-open="${encodeURIComponent(t.key)}">${inner}</button>`}
+        ${akBtn(t.key, (()=>{const nw=t.slots.find(s=>!done.has(s[3]));return nw?nw[2]:t.slots[t.slots.length-1][2]})())}
+      </div>
+      ${op?`<div class="eps">${t.slots.map(s=>`<button class="epc ${done.has(s[3])?"on":""}" data-slot="${encodeURIComponent(s[3])}">G${s[0]} · ${s[2]}</button>`).join("")}</div>
+        ${t.unk?"":`<button class="fix" data-fix="${encodeURIComponent(t.key)}">Ispravi MAL link</button>`}`:""}
+    </div>`;
+  }).join("");
+}
+document.addEventListener("click",e=>{
+  if(e.target.id==="lostx"){lost=new Set();sSet(LKEY,[]);return render()}
+  const o=e.target.closest("[data-open]");
+  if(o){e.preventDefault();const k=decodeURIComponent(o.dataset.open);
+    const t=titleIndex.find(x=>x.key===k);return openTitle(k,t.name)}
+  const f=e.target.closest("[data-fix]");
+  if(f){const k=decodeURIComponent(f.dataset.fix);
+    const v=prompt("Nalepi MAL link ili unesi ID:",mal[k]?`https://myanimelist.net/anime/${mal[k].id}`:"");
+    if(v){const m=v.match(/(\d{2,7})/);if(m){mal[k]={...mal[k],id:m[1],t:"ručno ("+m[1]+")"};persistMal();render()}}
+    return}
+  const h=e.target.closest("[data-toggle]");
+  if(h){const i=+h.dataset.toggle;openSet.has(i)?openSet.delete(i):openSet.add(i);return render()}
+  const a=e.target.closest("[data-all]");
+  if(a){const g=G.find(x=>x[0]===+a.dataset.all),full=gDone(g)===6;
+    g[2].forEach(r=>mark(r[4],!full));return persist(),render()}
+  const s=e.target.closest("[data-slot]");
+  if(s){const k=decodeURIComponent(s.dataset.slot);mark(k,!done.has(k));return persist(),render()}
+  const bb=e.target.closest("[data-bat]");
+  if(bb){dlBat(+bb.dataset.bat);return}
+  const dl=e.target.closest("[data-dl]");
+  if(dl){const parts=dl.dataset.dl.split("|");toshoGo(decodeURIComponent(parts[1]),parts[2],+parts[0],dl,false);return}
+  const dg=e.target.closest("[data-dlall]");
+  if(dg){copyGroupMagnets(+dg.dataset.dlall,dg);return}
+  const t=e.target.closest("[data-title]");
+  if(t){const k=decodeURIComponent(t.dataset.title);openT.has(k)?openT.delete(k):openT.add(k);return render()}
+});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
+  document.getElementById("v-grupe").classList.toggle("hidden",t.dataset.view!=="grupe");
+  document.getElementById("v-naslovi").classList.toggle("hidden",t.dataset.view!=="naslovi");
+  scrollTo(0,0);
+});
+document.getElementById("sync").onclick=syncAll;
+document.getElementById("gh").onclick=()=>gh?ghSync():ghConnect();
+document.getElementById("ghimp").onclick=()=>{
+  const v=prompt("Nalepi Gist ID ili URL (npr. https://gist.github.com/USER/abc123):");
+  if(!v)return;
+  const m=v.match(/([0-9a-f]{20,})/i);
+  if(!m){alert("Nije prepoznat Gist ID.");return}
+  if(!gh){const t=prompt("Nalepi GitHub token (samo 'gist' ovlašćenje) za nalog koji poseduje taj Gist:");if(!t){return}gh={token:t.trim(),gistId:m[1]}}
+  ghImport(m[1]);
+};
+document.getElementById("ghoff").onclick=()=>{
+  if(!confirm("Isključiti sinhronizaciju na ovom uređaju? Napredak ostaje, token se briše."))return;
+  gh=null;ghSave(null);ghStatus("isključeno");
+  document.getElementById("gh").textContent="Sinhronizacija";
+  document.getElementById("ghoff").classList.add("hidden");
+};
+/* ---- Excel (.csv) izvoz: red=naslov, "Preostalo", pa onoliko ocena koliko je preostalo epizoda, sort po oceni ---- */
+function csvCell(s){
+  const t=String(s);
+  return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+}
+function buildExcelRows(){
+  const dec=s=>(s/100).toFixed(2);
+  const header=["Naslov","Preostalo"];
+  const rows=[header];
+  titleIndex.slice().sort((a,b)=>b.score-a.score).forEach(t=>{
+    const realEp=EPISODES&&EPISODES[t.name];
+    const malv=mal[t.key];
+    const totalReal=realEp||(malv&&malv.episodes)||0;
+    const totalRasp=Math.max(...t.slots.map(s=>{const g=G.find(x=>x[0]===s[0]);return g[2][s[1]][3]}));
+    const hasReal=totalReal>0;
+    const total=hasReal?totalReal:totalRasp;
+    const sc=dec(t.score);
+    const slotByEp={};
+    t.slots.forEach(s=>{ if(slotByEp[s[2]]===undefined) slotByEp[s[2]]=s; });
+    let watched=0;
+    for(let n=1;n<=(total||0);n++){
+      const s=slotByEp[n];
+      if(s && done.has(s[3])) watched++;
+    }
+    const leftTxt=hasReal?((total||0)-watched):"?";
+    const line=[t.name||("#"+t.score), leftTxt];
+    if(hasReal){ for(let i=0;i<((total||0)-watched);i++) line.push(sc); }
+    rows.push(line);
+  });
+  return rows;
+}
+async function exportExcel(){
+  const rows=buildExcelRows().map(r=>r.map(csvCell).join(",")).join("\n");
+  const blob=new Blob(["\uFEFF"+rows],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="raspored.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.getElementById("xlsx").onclick=()=>{try{exportExcel()}catch(e){alert("Greška pri izvozu: "+e.message)}};
+document.getElementById("batall").onclick=()=>dlBatAll();
+document.getElementById("fsset").onclick=()=>fsSetup();
+
+
+document.getElementById("exp").onclick=()=>{
+  prompt("Kopiraj ovaj tekst, pa ga na drugom uređaju nalepi u Uvezi:",JSON.stringify({d:[...done],m:mal,g:magMem}));
+};
+document.getElementById("imp").onclick=()=>{
+  const v=prompt("Nalepi izvezeni tekst:");if(!v)return;
+  try{const o=JSON.parse(v);
+    if(Array.isArray(o.d)){noteLost(o.d);const nd=new Set(migrate(o.d));[...new Set([...done,...nd])].forEach(k=>mark(k,nd.has(k)));persist()}
+    if(o.m&&typeof o.m==="object"){mal=o.m;persistMal()}
+    if(o.g&&typeof o.g==="object"){magMem={...magMem,...o.g};sSet(MAGKEY,magMem)}
+    render();document.getElementById("syncmsg").textContent="Uvezeno.";
+  }catch(e){alert("Tekst nije ispravan.")}
+};
+document.getElementById("f-hide").onclick=e=>{hideDone=!hideDone;e.currentTarget.setAttribute("aria-pressed",hideDone);render()};
+document.getElementById("f-open").onclick=e=>{openAll=!openAll;e.currentTarget.setAttribute("aria-pressed",openAll);
+  openSet=openAll?new Set(G.map(g=>g[0])):new Set();render()};
+[["s-score","score"],["s-name","name"],["s-left","left"]].forEach(([el,v])=>{
+  document.getElementById(el).onclick=()=>{sortBy=v;
+    ["s-score","s-name","s-left"].forEach(x=>document.getElementById(x).setAttribute("aria-pressed",x===el));render()}});
+document.getElementById("reset").onclick=()=>{if(confirm("Obrisati sve oznake? MAL linkovi ostaju.")){[...done].forEach(k=>mark(k,false));persist();render()}};
+
+document.getElementById("note").innerHTML=
+ `<b>Kako linkovi rade.</b> Naslov vodi na MAL entry stranicu — MAL-Sync se tu sam ubaci i pokaže tvoj progres iz watchliste. Kvadratić levo je za štikliranje, tekst za otvaranje.<br><br>
+  <b>Provera poklapanja.</b> MAL ID-jeve traži Jikan po nazivu, pa pogrešno pogađanje nije isključeno. U tabu Naslovi piše na šta se svaki naslov mapirao; ako nešto ne valja, tapni naslov i pa <i>Ispravi MAL link</i>.<br><br>
+  <b>Sinhronizacija.</b> Napredak se čuva u tajnom gistu na tvom GitHub nalogu i sam se prenosi između uređaja. Šalje se sekundu-dve posle svake promene, a preuzima kad se vratiš na stranicu. <i>Izvezi/Uvezi</i> i dalje rade kao rezerva.<br><br>
+  <b>Token nikad ne ide u repozitorijum.</b> Čuva se samo u ovom pregledaču, na ovom uređaju. Ako ga slučajno negde nalepiš u fajl, odmah ga opozovi na GitHubu.<br><br>
+  <b>Nova raspodela.</b> 49 grupa, 294 epizode, ukupan zbir 217210 — 28 naslova. Jednokratni naslovi iz prethodne verzije nisu u ovom planu.<br><br>
+  <b>Napredak se pamti po epizodi.</b> Oznaka više ne visi o mestu u grupi nego o naslovu i broju epizode, pa sledeća promena raspodele ništa ne briše. Stari napredak je prenet automatski, a sirova stara verzija ostaje u pregledaču pod <code>raspored:v2</code>. Ako koristiš više uređaja, prekopiraj ovaj <code>index.html</code> na sve — format u gistu je nov.<br><br>
+  <b>Uvezi progres</b> (pored Sinhronizacije): nalepiš Gist ID i tvoj stari napredak sa drugog uređaja se spoji bez obzira na vreme. <b>DL dugme</b> skida .torrent pravo u <i>GRUPA XX</i> i pali magnet (Erai-raws, preko AnimeTosho); folder se jednom namesti cipom <i>DL folder</i> (Chrome/Edge). Ako nesto omane, otvara nyaa.si pretragu. <i>Skini preostale</i> u grupi skida sve neoznacene epizode odjednom. <b>Folder dugme</b> skida mali .bat koji napravi <i>Desktop\\GRUPA XX</i> (pokreni ga jednom).`;
+
+(async()=>{
+  lost=new Set(await sGet(LKEY,[])||[]);
+  let raw=await sGet(SKEY,null), preneto=false;
+  if(raw==null){raw=await sGet(OKEY,[])||[];preneto=true}   // prvi put posle promene raspodele
+  noteLost(raw);
+  done=new Set(migrate(raw));
+  chg=(await sGet(CHGKEY,{}))||{};
+  mal=await sGet(MKEY,{})||{};
+  await magLoad();
+  fsGetRoot().then(h=>{fsOk=!!h;fsRootName=(h&&h.name)||"";render();}).catch(()=>{});
+  if(preneto)await sSet(SKEY,[...done]);                    // raspored:v2 ostaje netaknut kao rezerva
+  render();
+  try{lastTs=+localStorage.getItem(TKEY)||0}catch(e){}
+  gh=ghLoad();
+  await mkvSync();
+  if(gh&&gh.gistId){
+    document.getElementById("gh").textContent="Sinhronizuj sad";
+    document.getElementById("ghoff").classList.remove("hidden");
+    ghSync();
+  }
+})();
+</script>
+</body>
+</html>
